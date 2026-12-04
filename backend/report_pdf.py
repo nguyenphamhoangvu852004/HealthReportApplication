@@ -1,19 +1,21 @@
 """One-page A4 customer report PDF renderer."""
 
 import io
+import math
 import re
 import subprocess
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 BLUE = colors.HexColor("#293b80")
 PALE_BLUE = colors.HexColor("#eef2ff")
@@ -42,6 +44,56 @@ LABELS = {
     "alp_u_l": "ALP",
     "wbc_10e3_ul": "WBC",
 }
+
+
+class AgeComparisonBars(Flowable):
+    """Draw two age values as horizontal bars on a shared scale."""
+
+    def __init__(self, chronological_age: float, biological_age: float):
+        super().__init__()
+        self.chronological_age = chronological_age
+        self.biological_age = biological_age
+        self.height = 25 * mm
+
+    def wrap(self, available_width: float, available_height: float) -> tuple[float, float]:
+        self.width = available_width
+        return self.width, self.height
+
+    def draw(self) -> None:
+        canvas = self.canv
+        label_width = 53 * mm
+        value_width = 20 * mm
+        bar_width = self.width - label_width - value_width - 3 * mm
+        maximum = max(100, math.ceil(max(self.chronological_age, self.biological_age) / 10) * 10)
+        rows = [
+            ("Tuổi theo năm sinh", self.chronological_age, BLUE),
+            ("Tuổi sinh học ước tính", self.biological_age, colors.HexColor("#268179")),
+        ]
+
+        for index, (label, value, color) in enumerate(rows):
+            y = self.height - (index + 1) * 11 * mm + 2 * mm
+            canvas.setFont("ReportSans", 12)
+            canvas.setFillColor(DARK)
+            canvas.drawString(0, y + 0.5 * mm, label)
+
+            canvas.setFillColor(PALE_BLUE)
+            canvas.roundRect(label_width, y, bar_width, 4 * mm, 2 * mm, fill=1, stroke=0)
+            canvas.setFillColor(color)
+            filled_width = bar_width * max(0, value) / maximum
+            canvas.roundRect(label_width, y, filled_width, 4 * mm, 2 * mm, fill=1, stroke=0)
+
+            canvas.setFont("ReportSans-Bold", 12)
+            canvas.setFillColor(DARK)
+            canvas.drawString(label_width + bar_width + 2 * mm, y + 0.5 * mm, f"{value:.1f}")
+
+
+def _age_comparison(record: dict) -> tuple[float, float, float]:
+    dob = date.fromisoformat(record["patient"]["dob"])
+    sample_date = date.fromisoformat(record["sample_date"])
+    chronological_age = round((sample_date - dob).days / 365.25, 1)
+    biological_age = round(float(record["biological_age"]), 1)
+    difference = round(biological_age - chronological_age, 1)
+    return chronological_age, biological_age, difference
 
 
 def _font_file(style: str) -> str:
@@ -111,6 +163,9 @@ def render_report_pdf(record: dict) -> bytes:
         leading=15, textColor=DARK, spaceAfter=2 * mm,
     )
     body_bold = ParagraphStyle("ReportBodyBold", parent=body, fontName="ReportSans-Bold")
+    age_metric_label = ParagraphStyle(
+        "AgeMetricLabel", parent=body, alignment=TA_CENTER, textColor=BLUE,
+    )
     section = ParagraphStyle(
         "ReportSection", parent=body, fontName="ReportSans-Bold", fontSize=13,
         leading=16, textColor=BLUE, spaceBefore=2 * mm, spaceAfter=2 * mm,
@@ -123,6 +178,7 @@ def render_report_pdf(record: dict) -> bytes:
 
     patient = record["patient"]
     values = record["standard_values"]
+    chronological_age, biological_age, age_difference = _age_comparison(record)
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
         buffer, pagesize=A4, rightMargin=16 * mm, leftMargin=16 * mm,
@@ -137,9 +193,37 @@ def render_report_pdf(record: dict) -> bytes:
         ),
         _paragraph(f"<b>Ngày lấy mẫu:</b> {escape(record['sample_date'])}", body),
         Spacer(1, 1 * mm),
+        _paragraph("So sánh tuổi", section),
+        Table(
+            [
+                [
+                    _paragraph("Tuổi theo năm sinh", age_metric_label),
+                    _paragraph("Tuổi sinh học ước tính", age_metric_label),
+                    _paragraph("Chênh lệch", age_metric_label),
+                ],
+                [
+                    _paragraph(f"{chronological_age:.1f} tuổi", age_style),
+                    _paragraph(f"{biological_age:.1f} tuổi", age_style),
+                    _paragraph(f"{age_difference:+.1f} tuổi", age_style),
+                ],
+            ],
+            colWidths=[doc.width / 3] * 3,
+            style=TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), PALE_BLUE),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 2 * mm),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 2 * mm),
+                ("TOPPADDING", (0, 0), (-1, -1), 1.5 * mm),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5 * mm),
+                ("LINEBELOW", (0, 0), (-1, 0), 0.5, colors.white),
+            ]),
+        ),
+        Spacer(1, 2 * mm),
+        AgeComparisonBars(chronological_age, biological_age),
         _paragraph(
-            f"Tuổi sinh học ước tính từ xét nghiệm máu: {record['biological_age']:.1f} tuổi.",
-            age_style,
+            "Tuổi theo năm sinh được tính tại ngày lấy mẫu. Chênh lệch = tuổi sinh học ước tính - tuổi theo năm sinh. Hai thanh dùng cùng thang tuổi bắt đầu từ 0.",
+            note,
         ),
         _paragraph(
             "Đây là thông tin tham khảo dựa trên các kết quả xét nghiệm trong hồ sơ.", note

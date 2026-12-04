@@ -10,7 +10,7 @@ if ! command -v git >/dev/null 2>&1; then
 fi
 
 # Running from a checkout reuses it. Piping this script from GitHub clones the repo.
-SCRIPT_SOURCE="${BASH_SOURCE[0]}"
+SCRIPT_SOURCE="${BASH_SOURCE[0]:-}"
 if [[ -z "$APP_DIR" && -f "$SCRIPT_SOURCE" ]]; then
   SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_SOURCE")" && pwd)"
   if [[ -f "$SCRIPT_DIR/backend/main.py" ]]; then

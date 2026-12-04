@@ -16,10 +16,22 @@ The script clones the public repository into `HealthReportApplication` in the cu
 - Backend API: <http://127.0.0.1:8000>
 - Interactive API docs: <http://127.0.0.1:8000/docs>
 
-Press **Ctrl+C** in the Bash terminal to stop both servers. Logs are written under the system temporary directory at `healthreport-application/`.
+Press **Ctrl+C** in the Bash terminal to stop both servers. Logs and process state are stored in the ignored `.run/` folder.
 
 To use a different install directory, set `HEALTHREPORT_APP_DIR` before running the script.
 Set `HEALTHREPORT_NO_BROWSER=1` to keep the browser from opening automatically.
+
+## Launcher commands
+
+From the checkout directory:
+
+```bash
+./run.sh --help
+./run.sh --stop
+./run.sh --uninstall
+```
+
+`--stop` stops the backend and frontend started by the launcher. `--uninstall` stops them and removes the Python virtual environment and local runtime logs; it keeps the repository and project data. Running the default command again while both services are already up reuses their current ports instead of starting another copy.
 
 ## Run from an existing checkout
 

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo cáo sức khỏe</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <h1>Báo cáo sức khỏe</h1>
+      <p id="status" role="status">Đang kết nối với backend…</p>
+      <div class="upload-row">
+        <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+        <button id="import-csv" type="button">Nhập CSV</button>
+        <span id="file-name" class="file-name">Chưa chọn tệp</span>
+      </div>
+    </section>
+    <section id="results-section" class="card" hidden>
+      <h2>Kết quả kiểm tra</h2>
+      <p id="summary"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã khách</th><th>Khách hàng</th><th>Ngày lấy mẫu</th><th>Trạng thái</th><th>Chi tiết</th><th>Tuổi sinh học</th></tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>

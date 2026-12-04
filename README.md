@@ -4,7 +4,7 @@
 
 Dùng **một** trong hai lựa chọn dưới đây; không cần chạy cả hai.
 
-### Cách A: CLI (Bash trên Linux hoặc Git Bash trên Windows)
+### Cách A (Recommended): CLI (Bash trên Linux hoặc Git Bash trên Windows)
 
 Cần có Git và Python 3. Mở Bash hoặc Git Bash rồi chạy:
 
@@ -19,7 +19,7 @@ Lệnh clone repo, cài dependency, bật backend/frontend và mở giao diện.
 Cần Git, Docker Engine và Docker Compose. Clone repo rồi chạy Compose bên trong thư mục dự án:
 
 ```bash
-git clone https://github.com/nguyenphamhoangvu852004/HealthReportApplication.git
+cd ~ && git clone https://github.com/nguyenphamhoangvu852004/HealthReportApplication.git
 cd HealthReportApplication
 docker compose up --build -d
 ```

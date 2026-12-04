@@ -1,5 +1,6 @@
 import time
 import uuid
+import os
 from pathlib import PurePath
 
 from fastapi import FastAPI, HTTPException, Request
@@ -10,12 +11,16 @@ from report_pdf import render_report_pdf, safe_report_filename
 from services import process_csv
 
 app = FastAPI(title="Health Report API")
+frontend_port = os.environ.get("HEALTHREPORT_FRONTEND_PORT", "5500")
 REPORT_CACHE: dict[str, tuple[float, dict]] = {}
 CACHE_TTL_SECONDS = 30 * 60
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
+    allow_origins=[
+        f"http://127.0.0.1:{frontend_port}",
+        f"http://localhost:{frontend_port}",
+    ],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )

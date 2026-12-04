@@ -12,7 +12,7 @@ curl -fsSL https://raw.githubusercontent.com/nguyenphamhoangvu852004/HealthRepor
 
 The script clones the public repository into `HealthReportApplication` in the current directory (when needed), creates `backend/.venv`, installs `backend/requirements.txt`, starts FastAPI and the frontend server, then opens the UI when a browser opener is available.
 
-- Frontend: <http://127.0.0.1:5500>
+- Frontend: the launcher prints its URL (normally <http://127.0.0.1:5500/index.html>; it chooses the next free port if 5500 is busy).
 - Backend API: <http://127.0.0.1:8000>
 - Interactive API docs: <http://127.0.0.1:8000/docs>
 

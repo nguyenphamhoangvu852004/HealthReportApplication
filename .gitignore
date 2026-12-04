@@ -1,0 +1,31 @@
+# Local tooling and editor settings
+.codegraph/
+.vscode/
+
+# Python bytecode, virtual environments, and test/lint caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Frontend dependencies (if added later)
+node_modules/
+
+# Operating system files
+.DS_Store
+Thumbs.db

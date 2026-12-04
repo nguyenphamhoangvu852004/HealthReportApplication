@@ -106,6 +106,8 @@ open_frontend() {
     xdg-open "$url" >/dev/null 2>&1 || true
   elif command -v open >/dev/null 2>&1; then
     open "$url" >/dev/null 2>&1 || true
+  elif command -v cmd.exe >/dev/null 2>&1; then
+    cmd.exe /c start "" "$url" >/dev/null 2>&1 || true
   fi
 }
 
@@ -152,7 +154,11 @@ if ! command -v git >/dev/null 2>&1; then
   echo "Error: Git is required." >&2
   exit 1
 fi
-if ! command -v python3 >/dev/null 2>&1; then
+if command -v python3 >/dev/null 2>&1; then
+  BASE_PYTHON="$(command -v python3)"
+elif command -v python >/dev/null 2>&1; then
+  BASE_PYTHON="$(command -v python)"
+else
   echo "Error: Python 3 is required. Install Python 3, then rerun this command." >&2
   exit 1
 fi
@@ -163,18 +169,26 @@ if [[ ! -f "$FRONTEND_DIR/index.html" ]]; then
   echo "Error: frontend entry point is missing: $FRONTEND_DIR/index.html" >&2
   exit 1
 fi
-if [[ ! -x "$VENV/bin/python" ]]; then
+if [[ ! -x "$VENV/bin/python" && ! -x "$VENV/Scripts/python.exe" ]]; then
   echo "Creating Python virtual environment..."
-  python3 -m venv "$VENV"
+  "$BASE_PYTHON" -m venv "$VENV"
+fi
+if [[ -x "$VENV/bin/python" ]]; then
+  VENV_PYTHON="$VENV/bin/python"
+elif [[ -x "$VENV/Scripts/python.exe" ]]; then
+  VENV_PYTHON="$VENV/Scripts/python.exe"
+else
+  echo "Error: could not find the virtual environment Python executable." >&2
+  exit 1
 fi
 
 echo "Installing backend dependencies..."
-"$VENV/bin/python" -m pip install -r "$APP_DIR/backend/requirements.txt"
+"$VENV_PYTHON" -m pip install -r "$APP_DIR/backend/requirements.txt"
 
 if [[ -n "${HEALTHREPORT_FRONTEND_PORT:-}" ]]; then
   FRONTEND_PORT="$HEALTHREPORT_FRONTEND_PORT"
 else
-  FRONTEND_PORT="$("$VENV/bin/python" - <<'PY'
+  FRONTEND_PORT="$("$VENV_PYTHON" - <<'PY'
 import socket
 
 for port in range(5500, 5511):
@@ -208,7 +222,7 @@ trap cleanup INT TERM EXIT
 
 (
   cd "$APP_DIR/backend"
-  exec "$VENV/bin/uvicorn" main:app --host 127.0.0.1 --port 8000
+  exec "$VENV_PYTHON" -m uvicorn main:app --host 127.0.0.1 --port 8000
 ) >"$BACKEND_LOG" 2>&1 &
 BACKEND_PID=$!
 printf '%s\n' "$BACKEND_PID" >"$BACKEND_PID_FILE"
@@ -221,7 +235,7 @@ FRONTEND_PID=$!
 printf '%s\n' "$FRONTEND_PID" >"$FRONTEND_PID_FILE"
 printf '%s\n' "$FRONTEND_PORT" >"$FRONTEND_PORT_FILE"
 
-if ! "$VENV/bin/python" - <<'PY'
+if ! "$VENV_PYTHON" - <<'PY'
 import time
 import urllib.error
 import urllib.request
@@ -241,7 +255,7 @@ then
   exit 1
 fi
 
-if ! "$VENV/bin/python" - <<'PY'
+if ! "$VENV_PYTHON" - <<'PY'
 import os
 import time
 import urllib.error

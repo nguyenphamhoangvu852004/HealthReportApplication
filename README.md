@@ -16,9 +16,11 @@ Lệnh clone repo, cài dependency, bật backend/frontend và mở giao diện.
 
 ### Cách B: Docker Compose
 
-Cần Docker Engine và Docker Compose:
+Cần Git, Docker Engine và Docker Compose. Clone repo rồi chạy Compose bên trong thư mục dự án:
 
 ```bash
+git clone https://github.com/nguyenphamhoangvu852004/HealthReportApplication.git
+cd HealthReportApplication
 docker compose up --build -d
 ```
 

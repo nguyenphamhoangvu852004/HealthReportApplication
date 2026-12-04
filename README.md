@@ -1,0 +1,30 @@
+# Health Report Application
+
+A FastAPI backend and a plain HTML/CSS/JavaScript frontend for importing lab CSV files, classifying records, and previewing or downloading one-page PDF reports.
+
+## One-command setup and launch
+
+Requirements: Git, Python 3, and Bash. From a Bash terminal, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nguyenphamhoangvu852004/HealthReportApplication/main/run.sh | bash
+```
+
+The script clones the public repository into `HealthReportApplication` in the current directory (when needed), creates `backend/.venv`, installs `backend/requirements.txt`, starts FastAPI and the frontend server, then opens the UI when a browser opener is available.
+
+- Frontend: <http://127.0.0.1:5500>
+- Backend API: <http://127.0.0.1:8000>
+- Interactive API docs: <http://127.0.0.1:8000/docs>
+
+Press **Ctrl+C** in the Bash terminal to stop both servers. Logs are written under the system temporary directory at `healthreport-application/`.
+
+To use a different install directory, set `HEALTHREPORT_APP_DIR` before running the script.
+Set `HEALTHREPORT_NO_BROWSER=1` to keep the browser from opening automatically.
+
+## Run from an existing checkout
+
+```bash
+./run.sh
+```
+
+The same script creates the virtual environment and installs dependencies if needed, then starts both services.

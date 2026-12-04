@@ -31,3 +31,5 @@ Mở <http://127.0.0.1:5500>. Dừng ứng dụng bằng `docker compose down`.
 1. Chọn **Nhập CSV**, chọn file `.csv` và tải lên.
 2. Trong danh sách, chọn **Xem báo cáo** ở hồ sơ **Sẵn sàng** để xem trước PDF.
 3. Chọn **Tải PDF** để lưu báo cáo về máy.
+
+Chạy test từ thư mục dự án: `backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt && backend/.venv/bin/python -m pytest`. Trên Windows Git Bash, thay `bin/python` bằng `Scripts/python.exe`.

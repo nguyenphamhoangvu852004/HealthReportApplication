@@ -1,4 +1,9 @@
-:root { font-family: system-ui, sans-serif; color: #20283b; background: #f4f6fb; }
+:root {
+  font-family: system-ui, sans-serif;
+  color: #20283b;
+  background: #f4f6fb;
+}
+
 body { min-height: 100vh; margin: 0; }
 .page { width: min(96%, 76rem); margin: 3rem auto; display: grid; gap: 1rem; }
 .card { padding: 1.5rem 2rem; border-radius: 1rem; background: white; box-shadow: 0 0.5rem 2rem #18274a14; }
@@ -19,3 +24,10 @@ th { background: #f4f6fb; color: #293b80; }
 .status-review { color: #a52c2c; font-weight: 700; }
 .detail-list { margin: 0; padding-left: 1.1rem; min-width: 15rem; }
 @media (max-width: 640px) { .page { margin: 1rem auto; } .card { padding: 1rem; } }
+.report-button { padding: 0.5rem 0.75rem; font-size: 0.95rem; white-space: nowrap; }
+.preview-header, .preview-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.preview-header { justify-content: space-between; }
+.preview-header h2 { margin: 0.5rem 0; }
+.secondary-button { background: #e9edf7; color: #293b80; }
+.secondary-button:hover { background: #dce3f4; }
+#pdf-preview { display: block; width: 100%; height: min(78vh, 1050px); border: 1px solid #d8deec; border-radius: 0.5rem; }

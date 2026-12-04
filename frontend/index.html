@@ -11,21 +11,37 @@
     <section class="card">
       <h1>Báo cáo sức khỏe</h1>
       <p id="status" role="status">Đang kết nối với backend…</p>
+
       <div class="upload-row">
         <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
         <button id="import-csv" type="button">Nhập CSV</button>
         <span id="file-name" class="file-name">Chưa chọn tệp</span>
       </div>
     </section>
+
     <section id="results-section" class="card" hidden>
       <h2>Kết quả kiểm tra</h2>
       <p id="summary"></p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Mã khách</th><th>Khách hàng</th><th>Ngày lấy mẫu</th><th>Trạng thái</th><th>Chi tiết</th><th>Tuổi sinh học</th></tr></thead>
+          <thead>
+            <tr><th>Mã khách</th><th>Khách hàng</th><th>Ngày lấy mẫu</th><th>Trạng thái</th><th>Chi tiết</th><th>Tuổi sinh học</th><th>Báo cáo</th></tr>
+          </thead>
           <tbody id="records"></tbody>
         </table>
       </div>
+    </section>
+
+    <section id="preview-section" class="card" hidden aria-label="Xem trước báo cáo PDF">
+      <div class="preview-header">
+        <h2>Xem trước báo cáo PDF</h2>
+        <div class="preview-actions">
+          <button id="download-pdf" type="button">Tải PDF</button>
+          <button id="close-preview" class="secondary-button" type="button">Quay lại danh sách</button>
+        </div>
+      </div>
+      <p id="report-status" role="status"></p>
+      <iframe id="pdf-preview" title="Xem trước báo cáo sức khỏe"></iframe>
     </section>
   </main>
   <script src="app.js" defer></script>

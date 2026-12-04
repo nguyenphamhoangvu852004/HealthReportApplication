@@ -18,10 +18,8 @@ Usage: ./run.sh [OPTION]
 Options:
   --start       Install dependencies if needed and launch the app (default)
   --stop        Stop services started by this launcher
-  --uninstall   Stop services and remove the virtual environment and local logs
+  --uninstall   Stop services and delete the entire HealthReportApplication folder
   --help        Show this help
-
-The uninstall option preserves the repository, source files, and CSV/PDF files.
 HELP
 }
 
@@ -59,6 +57,7 @@ if [[ ! -f "$APP_DIR/backend/main.py" ]]; then
   echo "Cloning HealthReportApplication into $APP_DIR ..."
   git clone --depth 1 "$REPO_URL" "$APP_DIR"
 fi
+APP_DIR="$(cd "$APP_DIR" && pwd -P)"
 
 RUNTIME_DIR="$APP_DIR/.run"
 BACKEND_PID_FILE="$RUNTIME_DIR/backend.pid"
@@ -116,9 +115,18 @@ if [[ "$ACTION" == "--stop" ]]; then
   exit 0
 fi
 if [[ "$ACTION" == "--uninstall" ]]; then
+  if [[ "$APP_DIR" == "/" || "$APP_DIR" == "${HOME:-}" || \
+        ( ! -d "$APP_DIR/.git" && ! -f "$APP_DIR/.git" ) ]]; then
+    echo "Error: refusing to uninstall unsafe or non-repository path: $APP_DIR" >&2
+    exit 1
+  fi
   stop_services
-  rm -rf "$APP_DIR/backend/.venv" "$RUNTIME_DIR"
-  echo "Removed the virtual environment and local runtime files. Repository and data files were kept."
+  APP_PARENT="$(dirname "$APP_DIR")"
+  APP_NAME="$(basename "$APP_DIR")"
+  echo "Deleting the complete project folder: $APP_DIR"
+  cd "$APP_PARENT"
+  rm -rf -- "$APP_NAME"
+  echo "Health Report has been uninstalled."
   exit 0
 fi
 

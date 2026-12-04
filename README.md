@@ -31,7 +31,7 @@ From the checkout directory:
 ./run.sh --uninstall
 ```
 
-`--stop` stops the backend and frontend started by the launcher. `--uninstall` stops them and removes the Python virtual environment and local runtime logs; it keeps the repository and project data. Running the default command again while both services are already up reuses their current ports instead of starting another copy.
+`--stop` stops the backend and frontend started by the launcher. `--uninstall` stops them and deletes the entire `HealthReportApplication` folder, including its `.git` history, virtual environment, CSV, and generated reports. Copy or push anything you need to keep before using it. Running the default command again while both services are already up reuses their current ports instead of starting another copy.
 
 ## Run from an existing checkout
 

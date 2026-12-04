@@ -40,3 +40,27 @@ From the checkout directory:
 ```
 
 The same script creates the virtual environment and installs dependencies if needed, then starts both services.
+
+## Docker Compose setup
+
+Requirements: Docker Engine and the Docker Compose plugin.
+
+```bash
+docker compose up --build -d
+```
+
+Open <http://127.0.0.1:5500> to use the application. The API is at <http://127.0.0.1:8000> and its interactive docs are at <http://127.0.0.1:8000/docs>.
+
+Stop and remove the containers and network with:
+
+```bash
+docker compose down
+```
+
+If port 5500 is already in use, choose another frontend port for both the container mapping and backend CORS setting:
+
+```bash
+FRONTEND_PORT=5501 docker compose up --build -d
+```
+
+Then open <http://127.0.0.1:5501>. Upload sessions are held in backend memory and expire after 30 minutes; no uploaded data is persisted by Compose.
